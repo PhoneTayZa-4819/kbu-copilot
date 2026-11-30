@@ -1,0 +1,63 @@
+html, body {
+      background-color: #FDF7EA;
+      color: #542107;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-display {
+      font-family: 'Anton', Impact, sans-serif;
+      letter-spacing: 0.015em;
+    }
+    .kbu-card {
+      background: #FFFFFF;
+      border: 2px solid #542107;
+      box-shadow: 3px 3px 0px #542107;
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+    .kbu-card-hover:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px #542107;
+    }
+    .kbu-card-gold {
+      background: #F5B700;
+      border: 2px solid #542107;
+      box-shadow: 3px 3px 0px #542107;
+    }
+    .kbu-card-espresso {
+      background: #542107;
+      color: #FDF7EA;
+      border: 2px solid #3D1704;
+      box-shadow: 3px 3px 0px #3D1704;
+    }
+    .kbu-pill {
+      border: 1.5px solid #542107;
+      box-shadow: 2px 2px 0px #542107;
+      transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+    }
+    .kbu-pill:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px #542107;
+    }
+    .sidebar-link-active {
+      background: #F5B700;
+      color: #542107;
+      font-weight: 700;
+      border: 1.5px solid #3D1704;
+      box-shadow: 2px 2px 0px #3D1704;
+    }
+    .sidebar-link-idle {
+      color: #F4E7D1;
+    }
+    .sidebar-link-idle:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .pipeline-line {
+      background-image: linear-gradient(to bottom, #542107 50%, transparent 50%);
+      background-size: 2px 10px;
+      background-repeat: repeat-y;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBBBA0; border-radius: 999px; }

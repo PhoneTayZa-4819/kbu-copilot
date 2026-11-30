@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KBU Copilot — AI Assistance Center &amp; Student Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    if (window.tailwind) {
+      window.tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['Anton', 'Impact', 'sans-serif'],
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            },
+            colors: {
+              cream: '#FDF7EA',
+              cream2: '#F6EDDA',
+              espresso: '#542107',
+              espressoDark: '#3D1704',
+              gold: '#F5B700',
+              goldSoft: '#FFE082',
+              mutedBrown: '#7C5B46',
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex bg-cream text-espresso overflow-x-hidden">
+
+  <!-- ==================== ACCOUNT GATE / LOGIN SCREEN ==================== -->
+  <div id="auth-screen" class="fixed inset-0 z-50 bg-cream overflow-y-auto flex items-center justify-center p-4 sm:p-6">
+    <div class="max-w-4xl w-full space-y-6 my-auto">
+      <!-- Top Brand Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gold border-2 border-espresso shadow-[3px_3px_0px_#542107] flex items-center justify-center">
+            <i data-lucide="bot" class="w-6 h-6 text-espresso"></i>
+          </div>
+          <div class="leading-tight">
+            <div class="font-display text-2xl tracking-wide text-espresso">KBU COPILOT</div>
+            <div class="text-[11px] font-bold uppercase tracking-widest text-mutedBrown">Kasem Bundit University · Student Portal</div>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-gold border-2 border-espresso text-[11px] font-extrabold uppercase tracking-wider shadow-[2px_2px_0px_#542107]">
+          ● AY 2026 · Bilingual Access
+        </span>
+      </div>
+
+      <!-- Main Two-Column Auth Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Left: Existing Saved Accounts (One-Click Sign In) -->
+        <div class="lg:col-span-5 kbu-card-espresso rounded-3xl p-6 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="space-y-1">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold text-espresso text-[10px] font-extrabold uppercase tracking-wider">Quick Sign In</span>
+              <h1 class="font-display text-3xl text-cream uppercase leading-tight">YOUR SAVED ACCOUNTS</h1>
+              <p class="text-xs text-cream/75 leading-relaxed">
+                Already created an account on this device? Just click your student profile card below to enter immediately.
+              </p>
+            </div>
+
+            <div id="saved-accounts-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+              <!-- Populated from localStorage -->
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-white/10 flex items-center gap-3">
+            <img
+              src="assets/mascot.jpg"
+              alt="KBU Copilot Mascot"
+              class="w-12 h-12 rounded-xl border-2 border-gold object-cover shrink-0"
+            />
+            <div class="text-[11px] text-cream/80 leading-snug">
+              <strong class="text-gold block">One-Click Campus Access</strong>
+              Your profile syncs your 3-credit audit, saved books, and billing receipts.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Create New Student Account Form -->
+        <div class="lg:col-span-7 kbu-card rounded-3xl p-6 sm:p-7 space-y-5">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-cream2 border border-espresso text-[10px] font-extrabold uppercase tracking-wider text-espresso">New Student</span>
+            <h2 class="font-display text-3xl text-espresso uppercase mt-1">CREATE NEW ACCOUNT</h2>
+            <p class="text-xs text-mutedBrown mt-0.5">Set up your KBU student profile once—next time you can sign in with a single click.</p>
+          </div>
+
+          <form id="create-account-form" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="acct-name" class="block text-[11px] font-extrabold uppercase tracking-wider text-espresso mb-1">Full Name *</label>
+                <input id="acct-name" type="text" required placeholder="e.g. Phone Tay Za" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-espresso bg-cream text-sm text-espresso placeholder:text-mutedBrown/60 focus:outline-none focus:bg-white" />
+              </div>
+              <div>
+                <label for="acct-student-id" class="block text-[11px] font-extrabold uppercase tracking-wider text-espresso mb-1">KBU Student ID *</label>
+                <input id="acct-student-id" type="text" required placeholder="e.g. 6612-KBU-8821" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-espresso bg-cream text-sm font-mono text-espresso placeholder:text-mutedBrown/60 focus:outline-none focus:bg-white" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="acct-email" class="block text-[11px] font-extrabold uppercase tracking-wider text-espresso mb-1">KBU Student Email *</label>
+                <input id="acct-email" type="email" required placeholder="u661202404819@ms.kbu.ac.th" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-espresso bg-cream text-sm text-espresso placeholder:text-mutedBrown/60 focus:outline-none focus:bg-white" />
+              </div>
+              <div>
+                <label for="acct-program" class="block text-[11px] font-extrabold uppercase tracking-wider text-espresso mb-1">Faculty / Program</label>
+                <select id="acct-program" class="w-full px-3 py-2.5 rounded-xl border-2 border-espresso bg-cream text-sm text-espresso focus:outline-none focus:bg-white">
+                  <option value="CS / International Program">CS / International Program</option>
+                  <option value="B.Sc. Digital Media">B.Sc. Digital Media</option>
+                  <option value="Software Engineering">Software Engineering</option>
+                  <option value="Business &amp; FinTech">Business &amp; FinTech</option>
+                  <option value="Aviation &amp; Logistics">Aviation &amp; Logistics</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="kbu-pill w-full py-3 px-5 rounded-xl bg-gold hover:bg-goldSoft text-espresso text-xs sm:text-sm font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 mt-2">
+              <span>Create Account &amp; Enter Portal</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LEFT DARK ESPRESSO SIDEBAR ==================== -->
+  <aside id="main-sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-60 bg-espresso text-cream flex flex-col justify-between border-r-2 border-espressoDark transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+    <div class="p-4 space-y-6">
+      <!-- Brand Logo -->
+      <div class="flex items-center justify-between">
+        <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-left">
+          <div class="w-9 h-9 rounded-xl bg-gold border-2 border-espressoDark flex items-center justify-center shrink-0">
+            <i data-lucide="bot" class="w-5 h-5 text-espresso"></i>
+          </div>
+          <div class="leading-tight">
+            <div class="font-display text-lg tracking-wide text-gold">KBU COPILOT</div>
+            <div class="text-[10px] uppercase tracking-widest text-cream/70 font-semibold">Student Portal</div>
+          </div>
+        </button>
+        <button id="btn-close-sidebar" type="button" aria-label="Close sidebar" class="lg:hidden p-1.5 rounded-lg text-cream/80 hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav aria-label="Portal sections" class="space-y-1.5">
+        <button type="button" data-nav="overview" class="sidebar-link-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span data-i18n="nav_overview">Dashboard</span>
+        </button>
+        <button type="button" data-nav="copilot" class="sidebar-link-idle w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span data-i18n="nav_copilot">AI Copilot</span>
+        </button>
+        <button type="button" data-nav="internships" class="sidebar-link-idle w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="briefcase" class="w-4 h-4"></i>
+          <span data-i18n="nav_internships">Internship Matcher</span>
+        </button>
+        <button type="button" data-nav="courses" class="sidebar-link-idle w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+          <span data-i18n="nav_courses">Courses</span>
+        </button>
+        <button type="button" data-nav="library" class="sidebar-link-idle w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="bookmark" class="w-4 h-4"></i>
+          <span data-i18n="nav_library">Saved Books</span>
+        </button>
+        <button type="button" data-nav="billing" class="sidebar-link-idle w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="credit-card" class="w-4 h-4"></i>
+          <span data-i18n="nav_billing">Billing</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Student Session Card -->
+    <div class="p-4 border-t border-white/10 space-y-2">
+      <div class="p-3 rounded-xl bg-espressoDark border border-white/10 flex items-center gap-2.5">
+        <div id="sidebar-user-avatar" class="w-9 h-9 rounded-full bg-gold text-espresso font-bold text-sm flex items-center justify-center shrink-0">P</div>
+        <div class="min-w-0 leading-tight">
+          <div id="sidebar-user-name" class="text-xs font-bold text-cream truncate">Phone Tay Za</div>
+          <div id="sidebar-user-id" class="text-[10px] font-mono text-gold">6612-KBU-8821</div>
+          <div id="sidebar-user-program" class="text-[10px] text-cream/65 truncate">CS / International Program</div>
+        </div>
+      </div>
+      <button id="btn-logout-switch" type="button" class="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-cream text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+        <i data-lucide="log-out" class="w-3.5 h-3.5 text-gold"></i>
+        <span>Switch Account / Log Out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-black/40 lg:hidden"></div>
+
+  <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-20 h-16 bg-cream/95 backdrop-blur-md border-b-2 border-espresso px-4 sm:px-6 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="btn-open-sidebar" type="button" class="lg:hidden kbu-pill px-2.5 py-1.5 rounded-full bg-white text-xs font-bold flex items-center gap-1">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+          <span>Menu</span>
+        </button>
+        <div class="font-display text-lg sm:text-xl tracking-wide text-espresso uppercase" id="topbar-title">AI ASSISTANCE CENTER</div>
+      </div>
+
+      <div class="hidden md:flex items-center gap-5 text-xs font-semibold text-mutedBrown">
+        <button type="button" data-nav="overview" class="hover:text-espresso transition-colors">Overview</button>
+        <button type="button" data-nav="internships" class="hover:text-espresso transition-colors">Internship Hub</button>
+        <button type="button" data-nav="courses" class="hover:text-espresso transition-colors">Academic Tools</button>
+        <button type="button" data-nav="library" class="hover:text-espresso transition-colors">Library</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-lang-toggle" type="button" class="kbu-pill px-3 py-1.5 rounded-full bg-white text-xs font-bold text-espresso">
+          <span id="lang-label">EN | TH</span>
+        </button>
+        <button id="btn-top-ask-ai" type="button" class="kbu-pill px-4 py-1.5 rounded-full bg-espresso text-gold text-xs font-bold flex items-center gap-1.5 hover:bg-espressoDark">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>Ask AI</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== VIEW 1: OVERVIEW + AUTONOMOUS CREDIT VALIDATION ==================== -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-8">
+      <section id="view-overview" class="space-y-8">
+
+        <!-- Hero Mascot Showcase Card -->
+        <div class="kbu-card rounded-3xl p-5 sm:p-7 bg-[#FAF2E1] relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <span class="px-3 py-1 rounded-full bg-gold border-2 border-espresso text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-espresso"></span>
+              KBU SMART CAREER SYSTEM 2026
+            </span>
+            <div class="flex items-center gap-2 text-xs font-semibold text-mutedBrown">
+              <span>Active Students Connected</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white border border-espresso text-espresso font-bold tabular-nums">1,942 Online</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-5 space-y-4">
+              <h1 class="font-display text-4xl sm:text-5xl leading-[1.02] text-espresso uppercase" data-i18n="hero_title">
+                YOUR AI CAMPUS &amp; CAREER COPILOT.
+              </h1>
+              <p class="text-sm text-mutedBrown leading-relaxed" data-i18n="hero_sub">
+                Verify your 3-credit internship eligibility, match your skills with accredited Bangkok tech partners, and optimize your bilingual CV in seconds.
+              </p>
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button id="btn-hero-start-match" type="button" class="kbu-pill px-5 py-2.5 rounded-full bg-espresso text-cream text-xs sm:text-sm font-bold flex items-center gap-2 hover:bg-espressoDark">
+                  <span>Start Internship Match</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4 text-gold"></i>
+                </button>
+                <button id="btn-hero-ask-ai" type="button" class="kbu-pill px-5 py-2.5 rounded-full bg-gold text-espresso text-xs sm:text-sm font-bold">
+                  Open AI Copilot
+                </button>
+              </div>
+            </div>
+
+            <!-- 3D Mascot Centerpiece -->
+            <div class="lg:col-span-7 relative flex items-center justify-center py-2">
+              <div class="relative w-full max-w-md aspect-square sm:aspect-[4/3] rounded-2xl border-2 border-espresso overflow-hidden bg-[#F3E5C3] shadow-[4px_4px_0px_#542107]">
+                <img
+                  src="assets/mascot.jpg"
+                  alt="KBU Copilot 3D AI Mascot holding Internship Pass"
+                  class="w-full h-full object-cover"
+                />
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white border-2 border-espresso text-[10px] font-extrabold uppercase tracking-wider shadow-[2px_2px_0px_#542107] flex items-center gap-1">
+                  <i data-lucide="badge-check" class="w-3.5 h-3.5 text-gold"></i> Faculty Accredited
+                </span>
+                <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-white border-2 border-espresso text-[10px] font-extrabold uppercase tracking-wider shadow-[2px_2px_0px_#542107] flex items-center gap-1">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-espresso"></i> AI Resume Optimizer
+                </span>
+              </div>
+              <!-- Circular KBU Pass Seal -->
+              <div class="hidden sm:flex absolute -top-2 right-2 w-24 h-24 rounded-full bg-gold border-2 border-espresso shadow-[3px_3px_0px_#542107] flex-col items-center justify-center text-center p-2 rotate-6">
+                <i data-lucide="shield-check" class="w-5 h-5 text-espresso"></i>
+                <div class="font-display text-sm leading-none mt-1">KBU PASS</div>
+                <div class="text-[8px] font-extrabold uppercase tracking-wider mt-0.5">3-Credit · Fast-Track</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Campus Fast Route Footer -->
+          <div class="mt-6 pt-4 border-t border-espresso/20 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 font-semibold text-espresso">
+              <span class="w-2.5 h-2.5 rounded-full bg-gold border border-espresso"></span>
+              <span>Bilingual University Intelligence · Powered by Kasem Bundit Campus Data</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold uppercase text-mutedBrown">Fast Route:</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white border border-espresso text-[11px] font-semibold">Rom Klao Campus</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white border border-espresso text-[11px] font-semibold">Pattanakarn Campus</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Bento Feature Cards (Exact Mockup Layout) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left Large Yellow Card -->
+          <div class="lg:col-span-7 kbu-card-gold rounded-3xl p-6 flex flex-col justify-between gap-6">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-white border-2 border-espresso text-[10px] font-extrabold uppercase tracking-wider">⚡ Fast-Track Placement</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-8 h-8 rounded-full bg-white border-2 border-espresso flex items-center justify-center"><i data-lucide="graduation-cap" class="w-4 h-4"></i></span>
+                  <span class="w-8 h-8 rounded-full bg-white border-2 border-espresso flex items-center justify-center"><i data-lucide="briefcase" class="w-4 h-4"></i></span>
+                </div>
+              </div>
+              <h2 class="font-display text-3xl sm:text-4xl text-espresso uppercase">MATCH YOUR INTERNSHIP!</h2>
+              <p class="text-sm text-espresso/85 leading-relaxed">
+                Based on your KBU faculty curriculum, accumulated course credits, and verified industry skill sets. Automatic compatibility scoring with top corporate partners.
+              </p>
+              <div class="grid grid-cols-3 gap-2.5 pt-2">
+                <div class="p-3 rounded-xl bg-white border-2 border-espresso">
+                  <div class="font-display text-2xl text-espresso">450+</div>
+                  <div class="text-[10px] font-bold uppercase text-mutedBrown">MoU Companies</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white border-2 border-espresso">
+                  <div class="font-display text-2xl text-espresso">98.2%</div>
+                  <div class="text-[10px] font-bold uppercase text-mutedBrown">Pass Approval</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white border-2 border-espresso">
+                  <div class="font-display text-2xl text-espresso">3.0 Cr</div>
+                  <div class="text-[10px] font-bold uppercase text-mutedBrown">Direct Credit</div>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              <span class="text-xs font-semibold text-espresso/80">Term 2 / Academic Year 2026</span>
+              <button type="button" data-nav="internships" class="kbu-pill px-5 py-2 rounded-full bg-espresso text-cream text-xs font-bold flex items-center gap-1.5 hover:bg-espressoDark">
+                <span>Start Match</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-gold"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Stacked 2 Cards -->
+          <div class="lg:col-span-5 flex flex-col gap-5">
+            <!-- Top Espresso Card -->
+            <div class="kbu-card-espresso rounded-3xl p-6 flex-1 flex flex-col justify-between gap-4">
+              <div class="space-y-2">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold text-espresso text-[10px] font-extrabold uppercase tracking-wider">KBU Student Perk</span>
+                <h3 class="font-display text-2xl text-gold uppercase">FREE CV REVIEW EVERY VISIT!</h3>
+                <p class="text-xs text-cream/80 leading-relaxed">
+                  AI resume analysis tailored specifically to Thai corporate &amp; multinational benchmark standards. Instant ATS score &amp; phrasing fixes.
+                </p>
+              </div>
+              <div class="flex items-center justify-between">
+                <div class="flex -space-x-1.5">
+                  <span class="w-7 h-7 rounded-full bg-gold text-espresso border border-espressoDark text-[10px] font-extrabold flex items-center justify-center">TH</span>
+                  <span class="w-7 h-7 rounded-full bg-white text-espresso border border-espressoDark text-[10px] font-extrabold flex items-center justify-center">EN</span>
+                  <span class="w-7 h-7 rounded-full bg-goldSoft text-espresso border border-espressoDark text-[10px] font-extrabold flex items-center justify-center">+AI</span>
+                </div>
+                <button id="btn-instant-cv-check" type="button" class="px-4 py-2 rounded-full bg-gold text-espresso text-xs font-extrabold uppercase tracking-wider hover:bg-goldSoft transition-colors">
+                  Instant Check
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom Yellow Card -->
+            <div class="kbu-card-gold rounded-3xl p-6 flex-1 flex flex-col justify-between gap-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="w-8 h-8 rounded-full bg-white border-2 border-espresso flex items-center justify-center"><i data-lucide="compass" class="w-4 h-4"></i></span>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-espresso/80">Explore Tracks</span>
+                </div>
+                <h3 class="font-display text-2xl text-espresso uppercase">DISCOVER YOUR CAREER PATHFINDER</h3>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  <span class="px-2.5 py-0.5 rounded-full bg-white border border-espresso text-[11px] font-bold">Tech &amp; AI</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-white border border-espresso text-[11px] font-bold">Design &amp; Media</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-white border border-espresso text-[11px] font-bold">Aviation &amp; Logistics</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-white border border-espresso text-[11px] font-bold">Business &amp; FinTech</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span>120+ Curated Roadmaps</span>
+                <button type="button" data-nav="courses" class="underline uppercase tracking-wider hover:text-espressoDark">View Compass →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AUTONOMOUS CREDIT VALIDATION PIPELINE (Screenshot 1) -->
+        <div class="kbu-card rounded-3xl p-6 sm:p-8 bg-[#FAF3E3] relative overflow-hidden">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-6 border-b-2 border-espresso/15">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold border border-espresso text-[10px] font-extrabold uppercase tracking-wider">
+                CAREER ENGINE V2.4 · REAL-TIME PIPELINE
+              </span>
+              <h2 class="font-display text-3xl sm:text-4xl text-espresso uppercase mt-2">AUTONOMOUS CREDIT VALIDATION</h2>
+            </div>
+            <p class="text-xs sm:text-sm text-mutedBrown max-w-sm">
+              From syllabus parsing to official KBU faculty sign-off. Watch how the copilot validates student skillsets directly against registered enterprise internships.
+            </p>
+          </div>
+
+          <!-- Vertical Connected Pipeline -->
+          <div class="relative py-8 flex flex-col items-center gap-5">
+            <!-- Watermark Display Text Behind Pipeline -->
+            <div aria-hidden="true" class="pointer-events-none select-none absolute inset-0 flex items-center justify-center opacity-[0.07] overflow-hidden">
+              <div class="font-display text-6xl sm:text-8xl text-center leading-none text-espresso uppercase">
+                MATCHING YOUR SKILLS WITH GREAT OPPORTUNITIES
+              </div>
+            </div>
+
+            <!-- Dashed Center Spine -->
+            <div aria-hidden="true" class="pipeline-line absolute top-10 bottom-10 w-0.5 left-1/2 -translate-x-1/2"></div>
+
+            <!-- Node 1: Faculty Credit Check -->
+            <div class="relative z-10 flex flex-col items-center gap-2">
+              <div class="w-14 h-14 rounded-2xl bg-gold border-2 border-espresso shadow-[3px_3px_0px_#542107] flex items-center justify-center">
+                <i data-lucide="graduation-cap" class="w-7 h-7 text-espresso"></i>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-white border-2 border-espresso text-[10px] font-extrabold uppercase tracking-wider shadow-[2px_2px_0px_#542107]">
+                ● Faculty Credit Check
+              </span>
+            </div>
+
+            <!-- Node 2: Neural V2.4 -->
+            <div class="relative z-10 flex flex-col items-center gap-2">
+              <div class="w-16 h-16 rounded-2xl bg-espresso text-gold border-2 border-espressoDark shadow-[3px_3px_0px_#3D1704] flex flex-col items-center justify-center">
+                <i data-lucide="cpu" class="w-6 h-6"></i>
+                <span class="text-[8px] font-mono font-bold mt-0.5">NEURAL V2.4</span>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-gold border-2 border-espresso text-[10px] font-extrabold uppercase tracking-wider shadow-[2px_2px_0px_#542107]">
+                SkillParser Active
+              </span>
+            </div>
+
+            <!-- Node 3: stack_eval.py Live Code Card -->
+            <div class="relative z-10 w-full max-w-md kbu-card-espresso rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-white/10">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-gold"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  <span class="ml-2 text-[11px] font-mono text-cream/80">stack_eval.py</span>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-white/10 text-[9px] font-mono font-bold text-gold uppercase">Live Sync</span>
+              </div>
+              <pre class="text-xs font-mono text-cream/90 leading-relaxed overflow-x-auto"><code>def eval_student(profile):
+  match = copilot.match_tier(profile)
+  return match.status == 'QUALIFIED'</code></pre>
+              <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]">
+                <div class="flex gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-white/10 font-semibold">Python</span>
+                  <span class="px-2 py-0.5 rounded bg-white/10 font-semibold">React</span>
+                </div>
+                <span class="font-bold text-gold">✦ 98.4% Match</span>
+              </div>
+            </div>
+
+            <!-- Node 4: Resume Dossier PASSED -->
+            <div class="relative z-10 w-full max-w-sm kbu-card rounded-2xl p-4">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <div class="text-xs font-bold text-espresso flex items-center gap-1.5">
+                    <i data-lucide="file-check" class="w-4 h-4 text-gold"></i> Resume Dossier
+                  </div>
+                  <div class="text-[11px] text-mutedBrown">Academic Year 2026</div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded border-2 border-espresso bg-gold/25 font-display text-sm tracking-wider -rotate-6">PASSED</span>
+              </div>
+              <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between">
+                  <span class="text-mutedBrown">Prerequisite GPA</span>
+                  <span class="font-bold tabular-nums">3.72 / 4.00</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-mutedBrown">Lab Hours Validated</span>
+                  <span class="font-bold tabular-nums">120 / 120 hrs</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Node 5: Verified Intern ID Card -->
+            <div class="relative z-10 w-full max-w-sm kbu-card rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-mutedBrown">🏛 Kasem Bundit University</span>
+                <span class="px-2 py-0.5 rounded-full bg-gold border border-espresso text-[9px] font-extrabold uppercase">Verified Intern</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-cream2 border-2 border-espresso flex items-center justify-center font-display text-xl text-espresso">PP</div>
+                <div>
+                  <div class="text-sm font-bold text-espresso">Phrom P.</div>
+                  <div class="text-xs text-mutedBrown">Faculty of Computer Science</div>
+                  <div class="text-[10px] font-mono text-mutedBrown">ID: 6612-KBU-8821</div>
+                </div>
+              </div>
+              <!-- Minimalist CSS Barcode -->
+              <div class="mt-3 pt-2.5 border-t border-espresso/15 flex items-center justify-between gap-1 h-4" aria-hidden="true">
+                <span class="w-1 h-full bg-espresso"></span><span class="w-0.5 h-full bg-espresso"></span><span class="w-1.5 h-full bg-espresso"></span>
+                <span class="w-0.5 h-full bg-espresso"></span><span class="w-1 h-full bg-espresso"></span><span class="w-2 h-full bg-espresso"></span>
+                <span class="w-0.5 h-full bg-espresso"></span><span class="w-1 h-full bg-espresso"></span><span class="w-1.5 h-full bg-espresso"></span>
+                <span class="w-0.5 h-full bg-espresso"></span><span class="w-1 h-full bg-espresso"></span><span class="w-1 h-full bg-espresso"></span>
+              </div>
+            </div>
+
+            <!-- Node 6: 3 Credits Approved -->
+            <div class="relative z-10 flex flex-col items-center gap-2">
+              <div class="w-12 h-12 rounded-full bg-gold border-2 border-espresso shadow-[2px_2px_0px_#542107] flex items-center justify-center">
+                <i data-lucide="award" class="w-6 h-6 text-espresso"></i>
+              </div>
+              <span class="px-4 py-1.5 rounded-full bg-espresso text-gold border-2 border-espressoDark text-xs font-extrabold uppercase tracking-wider shadow-[2px_2px_0px_#3D1704]">
+                3 Credits Approved
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial Carousel Banner (Screenshot 1 Bottom) -->
+        <div class="kbu-card-gold rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div id="testimonial-avatar" class="w-14 h-14 rounded-2xl bg-white border-2 border-espresso flex items-center justify-center font-display text-2xl text-espresso shrink-0">PP</div>
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-espresso">★★★★★ · Intern Match Success</div>
+              <p id="testimonial-quote" class="font-display text-xl sm:text-2xl text-espresso leading-tight mt-0.5">
+                “Matches my skills with a 3-credit internship instantly! Best AI campus buddy.”
+              </p>
+              <div id="testimonial-author" class="text-xs font-semibold text-espresso/80 mt-1">— Phrom, CS Student · Kasem Bundit University</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="testimonial-counter" class="px-2.5 py-1 rounded-full bg-white border-2 border-espresso text-xs font-bold tabular-nums">1/5</span>
+            <button id="btn-prev-quote" type="button" aria-label="Previous quote" class="w-8 h-8 rounded-full bg-white border-2 border-espresso flex items-center justify-center hover:bg-cream2">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-next-quote" type="button" aria-label="Next quote" class="w-8 h-8 rounded-full bg-white border-2 border-espresso flex items-center justify-center hover:bg-cream2">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: ASK AI COPILOT (Screenshot 2) ==================== -->
+      <section id="view-copilot" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Secondary Dark Espresso Chat Sidebar -->
+          <div class="lg:col-span-4 kbu-card-espresso rounded-3xl p-5 space-y-5">
+            <div class="flex items-center justify-between">
+              <span class="font-display text-xl text-cream tracking-wide">KBU COPILOT</span>
+              <span class="px-2 py-0.5 rounded-full bg-gold text-espresso text-[10px] font-extrabold">EN | TH</span>
+            </div>
+
+            <button id="btn-new-chat" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gold hover:bg-goldSoft text-espresso text-xs font-extrabold uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i> New Chat
+            </button>
+
+            <div class="space-y-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-cream/60">Prescribed Workflows</div>
+              <button type="button" data-chat-preset="Check if I qualify for my 3-credit internship and match my Python/React skills with accredited tech partners in Bangkok." class="w-full text-left px-3 py-2.5 rounded-xl bg-white text-espresso text-xs font-bold hover:bg-cream2 transition-colors flex items-center justify-between">
+                <span>3-Credit Internship Check</span>
+                <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-chat-preset="Draft a bilingual EN/TH cover letter for Agoda Frontend Developer Intern highlighting my React and Python projects." class="w-full text-left px-3 py-2.5 rounded-xl bg-gold text-espresso text-xs font-bold hover:bg-goldSoft transition-colors flex items-center justify-between">
+                <span>CV &amp; Cover Letter Builder</span>
+                <i data-lucide="file-edit" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-chat-preset="Summarize KBU Faculty of Science & Tech INT-302 internship rules, minimum GPA, and required hours." class="w-full text-left px-3 py-2.5 rounded-xl bg-white text-espresso text-xs font-bold hover:bg-cream2 transition-colors flex items-center justify-between">
+                <span>KBU Academic Rules</span>
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <div class="space-y-1.5 pt-2 border-t border-white/10">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-cream/60">Recent Audits</div>
+              <div class="text-xs px-2.5 py-2 rounded-lg bg-white/10 text-gold font-semibold">● CS Internship in Bangkok</div>
+              <div class="text-xs px-2.5 py-1.5 text-cream/75">• 3-Credit Eligibility Audit</div>
+              <div class="text-xs px-2.5 py-1.5 text-cream/75">• Thai/EN Resume Polish</div>
+              <div class="text-xs px-2.5 py-1.5 text-cream/75">• Faculty Dean Approval Letter</div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-espressoDark border border-white/10 text-[11px] space-y-1">
+              <div class="flex items-center justify-between font-bold">
+                <span class="text-cream/70">ENGINE STATUS</span>
+                <span class="text-gold">● ACTIVE v2.4</span>
+              </div>
+              <p class="text-cream/65">Kasem Bundit University Academic Regulations 2566/2567 Indexed.</p>
+            </div>
+          </div>
+
+          <!-- Main Chat Workspace -->
+          <div class="lg:col-span-8 space-y-4">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="px-3 py-1 rounded-full bg-white border border-espresso font-semibold">AI Student &amp; Internship Agent · Bilingual Mode</span>
+              <span class="px-3 py-1 rounded-full bg-white border border-espresso font-semibold text-emerald-700">● Public GitHub Sync @kbu_student</span>
+            </div>
+
+            <!-- Chat Thread Container -->
+            <div id="chat-messages" class="space-y-4">
+              <!-- Initial Student Prompt -->
+              <div class="kbu-card-gold rounded-2xl p-4 ml-auto max-w-xl">
+                <div class="flex justify-between text-[10px] font-extrabold uppercase tracking-wider text-espresso/75 mb-1">
+                  <span>Student Prompt</span><span>10:42 AM</span>
+                </div>
+                <p class="text-sm font-semibold text-espresso">
+                  Check if I qualify for my 3-credit internship and match my Python/React skills with accredited tech partners in Bangkok.
+                </p>
+              </div>
+
+              <!-- Initial Rich Audit Response Card -->
+              <div class="kbu-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-display text-2xl text-espresso uppercase">ACADEMIC STANDING AUDIT</h3>
+                    <div class="text-[11px] text-mutedBrown">Verified against Registrar Database</div>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-emerald-100 border border-emerald-700 text-emerald-800 text-xs font-bold">
+                    ✓ ELIGIBLE: 96 Credits Completed
+                  </span>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-cream2 border border-espresso/20 text-xs sm:text-sm leading-relaxed">
+                  Great news! You meet all <strong>Kasem Bundit University (KBU)</strong> Faculty of Science &amp; Tech requirements for the <strong>3-Credit Summer Internship program (INT-302)</strong>. Minimum required credits: 90. Your GPA: <strong>3.42</strong> (Required: 2.00+).
+                  <div class="mt-2 text-[11px] text-mutedBrown font-semibold">Department: Computer Science · Academic Term: Term 1/2569</div>
+                </div>
+
+                <div class="space-y-2.5">
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-espresso">Top Verified Bangkok Tech Internships (Skill Matched)</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-4 rounded-2xl bg-cream border-2 border-espresso space-y-2">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="font-bold text-sm text-espresso">Frontend Developer Intern</div>
+                        <span class="px-2 py-0.5 rounded-full bg-gold border border-espresso text-[10px] font-extrabold shrink-0">98% MATCH</span>
+                      </div>
+                      <div class="text-xs text-mutedBrown font-semibold">Agoda Services Co., Ltd. · CentralWorld, Bangkok</div>
+                      <p class="text-xs text-mutedBrown">Build customer-facing booking portals using React &amp; Next.js with Python microservices.</p>
+                      <div class="flex items-center justify-between pt-2 text-[11px] font-bold">
+                        <span>Python · React · TS</span>
+                        <span class="text-espresso">18,000 THB/mo</span>
+                      </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-cream border-2 border-espresso space-y-2">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="font-bold text-sm text-espresso">AI Product Intern</div>
+                        <span class="px-2 py-0.5 rounded-full bg-gold border border-espresso text-[10px] font-extrabold shrink-0">96% MATCH</span>
+                      </div>
+                      <div class="text-xs text-mutedBrown font-semibold">LINE MAN Wongnai · T-One Building, Bangkok</div>
+                      <p class="text-xs text-mutedBrown">Collaborate on LLM delivery bot integration, prompt orchestration, and FastAPI dashboards.</p>
+                      <div class="flex items-center justify-between pt-2 text-[11px] font-bold">
+                        <span>React · FastAPI · GenAI</span>
+                        <span class="text-espresso">16,500 THB/mo</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-espresso/15 flex flex-wrap items-center justify-between gap-3">
+                  <div class="px-3 py-2 rounded-xl bg-cream2 border border-espresso/20 text-xs">
+                    <div class="text-[9px] font-extrabold uppercase text-mutedBrown">Dean's Office Pre-Approval</div>
+                    <div class="font-bold text-espresso">Guaranteed Credit Transfer</div>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button id="btn-gen-cover-letter" type="button" class="kbu-pill px-4 py-2 rounded-xl bg-gold text-espresso text-xs font-extrabold uppercase">
+                      Generate EN/TH Cover Letter
+                    </button>
+                    <button id="btn-download-audit" type="button" class="kbu-pill px-4 py-2 rounded-xl bg-espresso text-cream text-xs font-extrabold uppercase">
+                      Download Audit PDF
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Chat Input Bar -->
+            <form id="copilot-chat-form" class="kbu-card rounded-2xl p-2 flex items-center gap-2">
+              <input
+                id="copilot-chat-input"
+                type="text"
+                placeholder="Ask about KBU rules, 3-credit eligibility, or Bangkok internships (EN / TH)..."
+                class="flex-1 px-3 py-2 text-sm bg-transparent text-espresso placeholder:text-mutedBrown/70 focus:outline-none"
+              />
+              <button type="submit" class="w-10 h-10 rounded-xl bg-espresso hover:bg-espressoDark text-gold flex items-center justify-center shrink-0 transition-colors" aria-label="Send message">
+                <i data-lucide="arrow-up" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: INTERNSHIP MATCHER (Screenshot 3) ==================== -->
+      <section id="view-internships" class="hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold border border-espresso text-[10px] font-extrabold uppercase">CURATED STREAM // 2026 · T2 · Sync Active with KBU Registrar</span>
+            <h1 class="font-display text-4xl text-espresso uppercase mt-1.5">YOUR INTERNSHIP MATCHES</h1>
+            <p class="text-xs sm:text-sm text-mutedBrown">Tailored for KBU Faculty of Science &amp; Technology · 3-Credit Certified · Fast-Track MoUs</p>
+          </div>
+          <div id="intern-filter-pills" class="flex flex-wrap gap-2">
+            <button type="button" data-ifilter="all" class="kbu-pill px-3 py-1.5 rounded-full bg-gold text-espresso text-xs font-bold">All Roles (4)</button>
+            <button type="button" data-ifilter="credit" class="kbu-pill px-3 py-1.5 rounded-full bg-white text-espresso text-xs font-bold">3-Credit Approved</button>
+            <button type="button" data-ifilter="hybrid" class="kbu-pill px-3 py-1.5 rounded-full bg-white text-espresso text-xs font-bold">Bangkok / Hybrid</button>
+          </div>
+        </div>
+
+        <!-- 3 Bold KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="kbu-card-espresso rounded-2xl p-5 space-y-2">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-white/10 text-gold text-[10px] font-bold uppercase">⚡ Peak Algorithmic Match</span>
+            <div class="font-display text-5xl text-gold leading-none">98%</div>
+            <div class="font-bold text-sm">Software &amp; AI Intern</div>
+            <p class="text-xs text-cream/75">Top profile alignment based on CS302 coursework &amp; GitHub commits.</p>
+          </div>
+          <div class="kbu-card-gold rounded-2xl p-5 space-y-2">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-white border border-espresso text-[10px] font-bold uppercase">Curriculum Validation</span>
+            <div class="font-display text-5xl text-espresso leading-none">3 CREDITS</div>
+            <div class="font-bold text-sm">KBU Faculty Approved</div>
+            <p class="text-xs text-espresso/80">Meets Ministry of Higher Education &amp; KBU CS internship mandatory criteria.</p>
+          </div>
+          <div class="kbu-card rounded-2xl p-5 space-y-2">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-700 text-emerald-800 text-[10px] font-bold uppercase">● Realtime Pipeline</span>
+            <div class="font-display text-5xl text-espresso leading-none">12 OPEN</div>
+            <div class="font-bold text-sm">Updated Today</div>
+            <p class="text-xs text-mutedBrown">4 new priority openings posted within the last 6 hours across Bangkok tech hubs.</p>
+          </div>
+        </div>
+
+        <!-- Sort Controls -->
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="uppercase tracking-wider text-mutedBrown">Personalized Feed for Kasem Bundit University</span>
+          <div class="flex items-center gap-2">
+            <span class="text-mutedBrown">Sort By:</span>
+            <button id="sort-intern-match" type="button" class="underline text-espresso">Match Percentage</button>
+            <span>·</span>
+            <button id="sort-intern-stipend" type="button" class="text-mutedBrown hover:text-espresso">Stipend Amount</button>
+          </div>
+        </div>
+
+        <!-- Internship Cards Grid -->
+        <div id="internships-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+        <!-- Advising Tip Banner -->
+        <div id="advising-tip-banner" class="kbu-card rounded-2xl p-5 bg-cream2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-full bg-gold border-2 border-espresso flex items-center justify-center shrink-0">
+              <i data-lucide="lightbulb" class="w-5 h-5 text-espresso"></i>
+            </div>
+            <div>
+              <div class="font-bold text-sm text-espresso">KBU Copilot Advising Tip</div>
+              <p class="text-xs text-mutedBrown mt-0.5">You are qualified for immediate faculty dispatch with TechCorp TH and Bangkok FinTech. Selecting "Auto-Tailor CV" aligns your course projects into a MoU-compliant bilingual resume.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-dismiss-tip" type="button" class="kbu-pill px-3.5 py-2 rounded-full bg-white text-xs font-bold">Dismiss Tip</button>
+            <button id="btn-gen-all-apps" type="button" class="kbu-pill px-4 py-2 rounded-full bg-espresso text-gold text-xs font-bold">Generate All 4 Applications</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: EXPLORE COURSES (Screenshot 7) ==================== -->
+      <section id="view-courses" class="hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold border border-espresso text-[10px] font-extrabold uppercase">Academic Semester 2026 / 2</span>
+            <h1 class="font-display text-4xl text-espresso uppercase mt-1.5">EXPLORE COURSES</h1>
+            <p class="text-xs sm:text-sm text-mutedBrown">Build your skills, learn new technologies, and prepare for your future career.</p>
+          </div>
+          <div class="kbu-card rounded-full px-3 py-1.5 flex items-center gap-2 w-full md:w-80">
+            <i data-lucide="search" class="w-4 h-4 text-mutedBrown"></i>
+            <input id="course-search" type="text" placeholder="Search courses, topics, or skills..." class="flex-1 text-xs bg-transparent focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- 3 KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="kbu-card-gold rounded-2xl p-5">
+            <div class="text-[10px] font-extrabold uppercase">Active Enrollment</div>
+            <div class="font-display text-4xl text-espresso mt-1">04 COURSES</div>
+            <div class="text-xs font-semibold mt-2">50% Completed Target</div>
+          </div>
+          <div class="kbu-card-espresso rounded-2xl p-5">
+            <div class="text-[10px] font-extrabold uppercase text-cream/70">Milestones Achieved</div>
+            <div class="font-display text-4xl text-gold mt-1">12 COURSES</div>
+            <div class="text-xs text-cream/80 mt-2">Verified Diplomas · 3 Pending</div>
+          </div>
+          <div class="kbu-card rounded-2xl p-5">
+            <div class="text-[10px] font-extrabold uppercase text-mutedBrown">Accumulated Effort</div>
+            <div id="courses-hours-kpi" class="font-display text-4xl text-espresso mt-1 tabular-nums">48 HOURS</div>
+            <div class="text-xs text-mutedBrown mt-2">+4h this week · Weekly Goal: 6h</div>
+          </div>
+        </div>
+
+        <!-- Topic Pills -->
+        <div id="course-topic-pills" class="flex flex-wrap gap-2">
+          <button type="button" data-ctopic="All" class="kbu-pill px-3.5 py-1.5 rounded-full bg-gold text-xs font-bold">All Courses</button>
+          <button type="button" data-ctopic="Programming" class="kbu-pill px-3.5 py-1.5 rounded-full bg-white text-xs font-bold">Programming</button>
+          <button type="button" data-ctopic="Cybersecurity" class="kbu-pill px-3.5 py-1.5 rounded-full bg-white text-xs font-bold">Cybersecurity</button>
+          <button type="button" data-ctopic="Web Development" class="kbu-pill px-3.5 py-1.5 rounded-full bg-white text-xs font-bold">Web Development</button>
+          <button type="button" data-ctopic="Networking" class="kbu-pill px-3.5 py-1.5 rounded-full bg-white text-xs font-bold">Networking</button>
+          <button type="button" data-ctopic="Data Analytics" class="kbu-pill px-3.5 py-1.5 rounded-full bg-white text-xs font-bold">Data Analytics</button>
+        </div>
+
+        <!-- Primary Curriculum Grid -->
+        <div>
+          <h2 class="font-display text-xl text-espresso uppercase mb-3">Primary Curriculum</h2>
+          <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: MY SAVED LIBRARY (Screenshot 6) ==================== -->
+      <section id="view-library" class="hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold border border-espresso text-[10px] font-extrabold uppercase">Knowledge Vault · KBU Academic Commons</span>
+            <h1 class="font-display text-4xl text-espresso uppercase mt-1.5">MY SAVED LIBRARY</h1>
+            <p class="text-xs sm:text-sm text-mutedBrown">Your personal collection of books, study materials, and curated technical resources.</p>
+          </div>
+          <div class="kbu-card rounded-full px-3 py-1.5 flex items-center gap-2 w-full md:w-80">
+            <i data-lucide="search" class="w-4 h-4 text-mutedBrown"></i>
+            <input id="library-search" type="text" placeholder="Search saved books and resources..." class="flex-1 text-xs bg-transparent focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="kbu-card rounded-2xl p-5">
+            <div class="text-[10px] font-extrabold uppercase text-mutedBrown">Saved Resources</div>
+            <div class="font-display text-4xl text-espresso mt-1">24 ITEMS</div>
+            <div class="text-xs text-mutedBrown mt-1">+3 added this week</div>
+          </div>
+          <div class="kbu-card-gold rounded-2xl p-5">
+            <div class="text-[10px] font-extrabold uppercase">Reading Progress</div>
+            <div class="font-display text-4xl text-espresso mt-1">08 IN PROGRESS</div>
+            <div class="text-xs font-semibold mt-1">Average 48% read depth</div>
+          </div>
+          <div class="kbu-card-espresso rounded-2xl p-5">
+            <div class="text-[10px] font-extrabold uppercase text-cream/70">Completed Reading</div>
+            <div class="font-display text-4xl text-gold mt-1">12 COMPLETED</div>
+            <div class="text-xs text-cream/80 mt-1">4 badges earned this term</div>
+          </div>
+        </div>
+
+        <div id="library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- ==================== VIEW 6: BILLING & PAYMENTS (Screenshot 5) ==================== -->
+      <section id="view-billing" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold border border-espresso text-[10px] font-extrabold uppercase">● Account Ledger · AY 2026 · Kasem Bundit University</span>
+            <h1 class="font-display text-4xl text-espresso uppercase mt-1.5">BILLING &amp; PAYMENTS</h1>
+            <p class="text-xs sm:text-sm text-mutedBrown">Manage your subscription tier, track AI token allocation, and download official receipts.</p>
+          </div>
+          <div class="kbu-card rounded-2xl px-4 py-2.5 bg-cream2 flex items-center gap-3 self-start">
+            <div class="w-8 h-8 rounded-lg bg-gold border border-espresso font-display text-lg flex items-center justify-center">฿</div>
+            <div>
+              <div class="text-[9px] font-extrabold uppercase text-mutedBrown">Student Billing Wallet</div>
+              <div class="text-sm font-extrabold text-espresso tabular-nums">฿0.00 Outstanding</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Status Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="kbu-card rounded-2xl p-5">
+            <div class="flex items-center justify-between text-[10px] font-extrabold uppercase text-mutedBrown">
+              <span>Current Plan</span>
+              <span class="px-2 py-0.5 rounded-full bg-gold/30 border border-espresso text-espresso">● ACTIVE</span>
+            </div>
+            <div id="billing-current-plan" class="font-display text-2xl text-espresso mt-2">Student Free Plan</div>
+            <div class="text-[11px] text-mutedBrown mt-1">Access Tier: UNDERGRADUATE CORE</div>
+          </div>
+          <div class="kbu-card rounded-2xl p-5">
+            <div class="text-[10px] font-extrabold uppercase text-mutedBrown">Available AI Credits</div>
+            <div id="billing-credits-text" class="font-display text-2xl text-espresso mt-2 tabular-nums">25 / 100 Credits</div>
+            <div class="w-full h-2 rounded-full bg-cream2 border border-espresso mt-2 overflow-hidden">
+              <div id="billing-credits-bar" class="h-full bg-gold transition-all duration-300" style="width: 25%"></div>
+            </div>
+          </div>
+          <div class="kbu-card rounded-2xl p-5">
+            <div class="text-[10px] font-extrabold uppercase text-mutedBrown">Next Billing Date</div>
+            <div id="billing-next-date" class="font-display text-2xl text-espresso mt-2">No Upcoming Payment</div>
+            <div class="text-[11px] text-mutedBrown mt-1">Status: Valid · Academic Year 2026</div>
+          </div>
+        </div>
+
+        <!-- Membership Comparison Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="kbu-card rounded-3xl p-6 flex flex-col justify-between gap-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase text-mutedBrown">Starter Tier</span>
+                <span id="badge-free-enrolled" class="px-2.5 py-0.5 rounded-full border border-espresso text-[10px] font-bold">ENROLLED</span>
+              </div>
+              <div class="text-xl font-extrabold text-espresso">Student Free</div>
+              <div class="font-display text-4xl text-espresso">฿0 <span class="font-sans text-sm font-normal text-mutedBrown">/ month</span></div>
+              <ul class="space-y-2 text-xs text-mutedBrown pt-2">
+                <li>✓ Basic AI Chatbot assistance (100 credits/mo)</li>
+                <li>✓ Limited CV &amp; Resume Reviews (2 per month)</li>
+                <li>✓ Standard University Course Resource Library</li>
+                <li>✓ General Public Internship Listings</li>
+              </ul>
+            </div>
+            <button type="button" disabled class="w-full py-2.5 rounded-xl bg-cream2 border border-espresso/30 text-xs font-bold text-mutedBrown cursor-default">
+              Baseline Student Tier
+            </button>
+          </div>
+
+          <div class="kbu-card-gold rounded-3xl p-6 flex flex-col justify-between gap-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full bg-espresso text-gold text-[10px] font-extrabold uppercase">★ Best Value</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-white border border-espresso text-[10px] font-extrabold uppercase">Fast-Track Pass</span>
+              </div>
+              <div class="text-xl font-extrabold text-espresso">Premium Student Pass</div>
+              <div class="font-display text-4xl text-espresso">฿199 <span class="font-sans text-sm font-semibold">/ semester</span></div>
+              <ul class="space-y-2 text-xs text-espresso font-medium pt-2">
+                <li>✓ Unlimited AI Assistance (zero monthly cutoffs)</li>
+                <li>✓ Advanced CV &amp; Cover Letter ATS Scoring</li>
+                <li>✓ Priority MoU Partner Fast-Track Referrals</li>
+                <li>✓ AI Code &amp; Project Diagnostics + Official PDF Receipts</li>
+              </ul>
+            </div>
+            <button id="btn-upgrade-premium" type="button" class="kbu-pill w-full py-3 rounded-xl bg-espresso hover:bg-espressoDark text-gold text-xs font-extrabold uppercase tracking-wider">
+              Upgrade Now · ฿199
+            </button>
+          </div>
+        </div>
+
+        <!-- Payment History Table -->
+        <div class="kbu-card rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-display text-xl text-espresso uppercase">Payment History &amp; Invoices</h2>
+            <button id="btn-export-csv" type="button" class="kbu-pill px-3.5 py-1.5 rounded-full bg-white text-xs font-bold">Export CSV</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b-2 border-espresso text-[10px] uppercase text-mutedBrown">
+                  <th class="py-2 pr-4">Transaction ID</th>
+                  <th class="py-2 pr-4">Description</th>
+                  <th class="py-2 pr-4">Date</th>
+                  <th class="py-2 pr-4">Amount</th>
+                  <th class="py-2 pr-4">Status</th>
+                  <th class="py-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="invoices-tbody" class="divide-y divide-espresso/15"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t-2 border-espresso bg-cream2 px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-mutedBrown">
+      <div class="flex items-center gap-2 font-bold text-espresso">
+        <span class="w-5 h-5 rounded bg-gold border border-espresso flex items-center justify-center text-[10px]">⚡</span>
+        <span>KBU AI Copilot</span>
+      </div>
+      <div>© Kasem Bundit University · Bilingual Campus Intelligence &amp; Career Acceleration</div>
+    </footer>
+  </div>
+
+  <!-- ==================== UNIVERSAL DETAIL / CV / RECEIPT MODAL ==================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="kbu-card rounded-3xl max-w-lg w-full overflow-hidden">
+      <div class="px-6 py-4 bg-gold border-b-2 border-espresso flex items-center justify-between">
+        <h3 id="modal-title" class="font-display text-xl text-espresso uppercase">Details</h3>
+        <button id="btn-close-modal" type="button" aria-label="Close modal" class="w-8 h-8 rounded-full bg-white border-2 border-espresso flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 text-sm text-espresso space-y-3 max-h-[70vh] overflow-y-auto"></div>
+      <div class="px-6 py-3.5 bg-cream2 border-t-2 border-espresso flex justify-end">
+        <button id="btn-modal-done" type="button" class="kbu-pill px-5 py-2 rounded-full bg-espresso text-gold text-xs font-extrabold uppercase">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
